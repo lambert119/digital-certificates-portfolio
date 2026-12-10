@@ -64,5 +64,3 @@ func TestEmptyPassword(t *testing.T) {
 }
 
 //с тестированием на GO ещё не разбирался, делал через гпт
-
-
