@@ -51,7 +51,7 @@ func run() error {
 
 	log.Println("MongoDB indexes initialized")
 
-	router := server.NewRouter(db)
+	router := server.NewRouter(db, cfg.CookieSecure)
 
 	srv := &http.Server{
 		Addr:              net.JoinHostPort(cfg.Host, cfg.Port),

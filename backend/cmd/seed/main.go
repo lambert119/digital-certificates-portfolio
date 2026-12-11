@@ -13,6 +13,9 @@ import (
 	"coursework/internal/organizations"
 	"coursework/internal/security"
 	"coursework/internal/users"
+
+	"flag"
+	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
 func main() {
@@ -22,6 +25,9 @@ func main() {
 }
 
 func run() error {
+	resetPasswords := flag.Bool("reset-passwords", false, "Reset demo passwords")
+	flag.Parse()
+
 	cfg, err := config.Load()
 	if err != nil {
 		return err
@@ -125,6 +131,31 @@ func run() error {
 			result.OrganizationID != user.OrganizationID ||
 			result.PortfolioSlug != user.PortfolioSlug {
 			return fmt.Errorf("existing user has unexpected data: %s", user.Email)
+		}
+
+		if *resetPasswords {
+			_, err := db.Collection("users").UpdateOne(
+				ctx,
+				bson.M{"_id": result.ID},
+				bson.M{
+					"$set": bson.M{
+						"passwordHash": hash,
+					},
+				},
+			)
+			if err != nil {
+				return err
+			}
+
+			_, err = db.Collection("sessions").DeleteMany(
+				ctx,
+				bson.M{"userId": result.ID},
+			)
+			if err != nil {
+				return err
+			}
+
+			log.Println("Password updated:", result.Email)
 		}
 
 		log.Println("User ready:", result.Email)
