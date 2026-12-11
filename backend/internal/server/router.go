@@ -6,7 +6,9 @@ import (
 	"time"
 
 	"coursework/internal/auth"
+	"coursework/internal/certificates"
 	"coursework/internal/database"
+	"coursework/internal/organizations"
 	"coursework/internal/response"
 	"coursework/internal/sessions"
 	"coursework/internal/users"
@@ -29,6 +31,8 @@ func NewRouter(db *mongo.Database, cookieSecure bool) *chi.Mux {
 
 	userRepo := users.NewRepository(db)
 	sessionRepo := sessions.NewRepository(db)
+	organizationRepo := organizations.NewRepository(db)
+	certificateRepo := certificates.NewRepository(db)
 
 	authHandler := auth.NewHandler(
 		userRepo,
@@ -36,10 +40,22 @@ func NewRouter(db *mongo.Database, cookieSecure bool) *chi.Mux {
 		cookieSecure,
 	)
 
+	certificateHandler := certificates.NewHandler(
+		certificateRepo,
+		userRepo,
+		organizationRepo,
+	)
+
 	r.Route("/api", func(r chi.Router) {
 		r.Get("/health", healthHandler(db))
 
 		auth.Routes(r, authHandler)
+
+		certificates.Routes(
+			r,
+			certificateHandler,
+			authHandler,
+		)
 
 		r.NotFound(func(w http.ResponseWriter, r *http.Request) {
 			response.Error(

@@ -1,0 +1,26 @@
+package certificates
+
+import (
+	"coursework/internal/auth"
+	"coursework/internal/users"
+
+	"github.com/go-chi/chi/v5"
+)
+
+func Routes(
+	r chi.Router,
+	h *Handler,
+	authHandler *auth.Handler,
+) {
+	r.Get("/verify/{code}", h.Verify)
+
+	r.Route("/issuer", func(r chi.Router) {
+		r.Use(authHandler.AuthMiddleware)
+		r.Use(auth.RequireRole(users.RoleIssuer))
+
+		r.Get("/certificates", h.ListByOrganization)
+
+		r.With(auth.CSRFMiddleware).
+			Post("/certificates", h.Create)
+	})
+}
