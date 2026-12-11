@@ -2,7 +2,11 @@ import { Link } from 'react-router-dom'
 
 import StatusBadge from './StatusBadge.jsx'
 
-export default function CertificateCard({ certificate, children }) {
+export default function CertificateCard({
+    certificate,
+    children,
+    showVerifyLink = true
+}) {
     const issuedAt = new Date(certificate.issuedAt)
         .toLocaleDateString('ru-RU')
 
@@ -46,16 +50,20 @@ export default function CertificateCard({ certificate, children }) {
                 )}
             </dl>
 
-            <div className="certificate-actions">
-                <Link
-                    className="button button-secondary"
-                    to={certificate.verifyUrl}
-                >
-                    Проверить
-                </Link>
+            {(showVerifyLink || children) && (
+                <div className="certificate-actions">
+                    {showVerifyLink && (
+                        <Link
+                            className="button button-secondary"
+                            to={certificate.verifyUrl}
+                        >
+                            Проверить
+                        </Link>
+                    )}
 
-                {children}
-            </div>
+                    {children}
+                </div>
+            )}
         </article>
     )
 }
