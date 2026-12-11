@@ -2,6 +2,7 @@ package certificates
 
 import (
 	"context"
+	"time"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -135,4 +136,31 @@ func (r *Repository) findAll(
 	}
 
 	return result, nil
+}
+
+func (r *Repository) Revoke(
+	ctx context.Context,
+	id bson.ObjectID,
+	organizationID bson.ObjectID,
+	revokedAt time.Time,
+) (bool, error) {
+	filter := bson.M{
+		"_id":            id,
+		"organizationId": organizationID,
+		"status":         StatusActive,
+	}
+
+	update := bson.M{
+		"$set": bson.M{
+			"status":    StatusRevoked,
+			"revokedAt": revokedAt,
+		},
+	}
+
+	result, err := r.collection.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return false, err
+	}
+
+	return result.ModifiedCount > 0, nil
 }

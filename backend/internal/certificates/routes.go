@@ -22,6 +22,9 @@ func Routes(
 
 		r.With(auth.CSRFMiddleware).
 			Post("/certificates", h.Create)
+
+		r.With(auth.CSRFMiddleware).
+			Post("/certificates/{id}/revoke", h.Revoke)
 	})
 
 	r.Group(func(r chi.Router) {
