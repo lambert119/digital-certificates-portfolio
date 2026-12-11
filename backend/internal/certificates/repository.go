@@ -61,6 +61,62 @@ func (r *Repository) FindByOrganizationID(
 		"organizationId": organizationID,
 	}
 
+	return r.findAll(ctx, filter)
+}
+
+func (r *Repository) FindByGraduateID(
+	ctx context.Context,
+	graduateID bson.ObjectID,
+) ([]Certificate, error) {
+	filter := bson.M{
+		"graduateId": graduateID,
+	}
+
+	return r.findAll(ctx, filter)
+}
+
+func (r *Repository) FindPublicByGraduateID(
+	ctx context.Context,
+	graduateID bson.ObjectID,
+) ([]Certificate, error) {
+	filter := bson.M{
+		"graduateId":         graduateID,
+		"status":             StatusActive,
+		"visibleInPortfolio": true,
+	}
+
+	return r.findAll(ctx, filter)
+}
+
+func (r *Repository) UpdateVisibility(
+	ctx context.Context,
+	id bson.ObjectID,
+	graduateID bson.ObjectID,
+	visible bool,
+) (bool, error) {
+	filter := bson.M{
+		"_id":        id,
+		"graduateId": graduateID,
+	}
+
+	update := bson.M{
+		"$set": bson.M{
+			"visibleInPortfolio": visible,
+		},
+	}
+
+	result, err := r.collection.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return false, err
+	}
+
+	return result.MatchedCount > 0, nil
+}
+
+func (r *Repository) findAll(
+	ctx context.Context,
+	filter bson.M,
+) ([]Certificate, error) {
 	opts := options.Find().SetSort(bson.D{
 		{Key: "issuedAt", Value: -1},
 	})

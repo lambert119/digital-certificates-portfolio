@@ -23,4 +23,14 @@ func Routes(
 		r.With(auth.CSRFMiddleware).
 			Post("/certificates", h.Create)
 	})
+
+	r.Group(func(r chi.Router) {
+		r.Use(authHandler.AuthMiddleware)
+		r.Use(auth.RequireRole(users.RoleGraduate))
+
+		r.Get("/me/certificates", h.ListByGraduate)
+
+		r.With(auth.CSRFMiddleware).
+			Patch("/me/certificates/{id}/visibility", h.UpdateVisibility)
+	})
 }

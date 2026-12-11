@@ -169,7 +169,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	result := CertificateResponse{
-		PublicCertificateResponse: makePublicResponse(
+		PublicCertificateResponse: MakePublicResponse(
 			certificate,
 			graduate.FullName,
 			organization.Name,
@@ -234,7 +234,7 @@ func (h *Handler) ListByOrganization(
 		}
 
 		result = append(result, CertificateResponse{
-			PublicCertificateResponse: makePublicResponse(
+			PublicCertificateResponse: MakePublicResponse(
 				certificate,
 				graduate.FullName,
 				organization.Name,
@@ -295,7 +295,7 @@ func (h *Handler) Verify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result := makePublicResponse(
+	result := MakePublicResponse(
 		certificate,
 		graduate.FullName,
 		organization.Name,
@@ -304,7 +304,7 @@ func (h *Handler) Verify(w http.ResponseWriter, r *http.Request) {
 	response.JSON(w, http.StatusOK, result)
 }
 
-func makePublicResponse(
+func MakePublicResponse(
 	certificate Certificate,
 	graduateName string,
 	organizationName string,

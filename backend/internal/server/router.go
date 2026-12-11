@@ -16,6 +16,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"go.mongodb.org/mongo-driver/v2/mongo"
+
+	"coursework/internal/portfolio"
 )
 
 type HealthResponse struct {
@@ -46,6 +48,12 @@ func NewRouter(db *mongo.Database, cookieSecure bool) *chi.Mux {
 		organizationRepo,
 	)
 
+	portfolioHandler := portfolio.NewHandler(
+		userRepo,
+		certificateRepo,
+		organizationRepo,
+	)
+
 	r.Route("/api", func(r chi.Router) {
 		r.Get("/health", healthHandler(db))
 
@@ -56,6 +64,8 @@ func NewRouter(db *mongo.Database, cookieSecure bool) *chi.Mux {
 			certificateHandler,
 			authHandler,
 		)
+
+		portfolio.Routes(r, portfolioHandler)
 
 		r.NotFound(func(w http.ResponseWriter, r *http.Request) {
 			response.Error(
